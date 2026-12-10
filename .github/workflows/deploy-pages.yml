@@ -3,9 +3,6 @@ name: Deploy Memoires frontend to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'Memoires-frontend/memories/**'
-      - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
 permissions:
