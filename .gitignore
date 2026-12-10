@@ -1,11 +1,18 @@
 node_modules/
-backend/
+backend/node_modules/
 respaldo/
 
 # Variables de entorno: no se publican
 .env
 .env.*
 !.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Base de datos local (puede contener cuentas y conversaciones)
+backend/data/*.sqlite*
+backend/data/*.db*
 
 # Compilados y caché
 dist/

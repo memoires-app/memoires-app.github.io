@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: memoires-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    disk:
+      name: memoires-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SQLITE_FILE
+        value: /data/memoires.sqlite
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: https://memoires-app.github.io
+      - key: FRONTEND_ORIGINS
+        value: https://memoires-app.github.io
+      - key: PAYPAL_ENV
+        value: sandbox

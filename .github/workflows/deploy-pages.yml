@@ -33,6 +33,30 @@ jobs:
         working-directory: Memoires-frontend/memories
         run: npm ci
 
+      - name: Configure production API when available
+        working-directory: Memoires-frontend/memories
+        env:
+          MEMOIRES_API_URL: ${{ vars.MEMOIRES_API_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+
+          const apiUrl = process.env.MEMOIRES_API_URL?.trim().replace(/\/+$/, '');
+          if (!apiUrl) {
+            console.log('MEMOIRES_API_URL no está configurada; Pages usa modo demo.');
+            process.exit(0);
+          }
+
+          const url = new URL(apiUrl);
+          if (url.protocol !== 'https:' || !url.pathname.replace(/\/+$/, '').endsWith('/api')) {
+            throw new Error('MEMOIRES_API_URL debe ser HTTPS y terminar en /api.');
+          }
+
+          writeFileSync('src/environments/environment.ts',
+            `// Generado por GitHub Actions desde MEMOIRES_API_URL.\nexport const environment = { demo: false, api: ${JSON.stringify(apiUrl)} };\n`);
+          console.log('Frontend configurado para usar la API pública.');
+          NODE
+
       - name: Build Angular app
         working-directory: Memoires-frontend/memories
         run: npm run build -- --configuration production
