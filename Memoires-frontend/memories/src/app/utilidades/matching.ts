@@ -35,6 +35,7 @@ export const DEFAULT_FILTERS: Filters = {
 
 export interface Me {
   city: string
+  zone?: string
   intents: Intent[]
   interests: string[]
   age?: number
@@ -43,6 +44,7 @@ export interface Me {
 
 export interface Suggestion {
   person: Person
+  sameZone: boolean
   sharedIntents: Intent[]
   sharedInterests: string[]
   score: number
@@ -78,25 +80,31 @@ function fitsPrefs(person: Person, intent: Intent, me: Me, sharedCount: number) 
   return true
 }
 
+function claveLugar(value: string | undefined) {
+  return (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('es-MX')
+}
+
 export function rankSuggestions(
   me: Me,
   people: Person[],
   excluded: Set<string>,
   filters: Filters,
 ): Suggestion[] {
-  const myInterests = new Set(me.interests)
+  const myInterests = new Set(me.interests.map((i) => claveLugar(i)))
   const myIntents = new Set(me.intents)
   const out: Suggestion[] = []
 
   for (const person of people) {
     if (excluded.has(person.id)) continue
-    if (person.city !== me.city) continue
+    if (claveLugar(person.city) !== claveLugar(me.city)) continue
     if (!person.verified) continue
+
+    const sameZone = !!claveLugar(me.zone) && claveLugar(person.zone) === claveLugar(me.zone)
 
     const sharedIntents = person.intents.filter((i) => myIntents.has(i))
     if (sharedIntents.length === 0) continue
     if (filters.intent !== 'any' && !sharedIntents.includes(filters.intent)) continue
-    const sharedInterests = person.interests.filter((i) => myInterests.has(i))
+    const sharedInterests = person.interests.filter((i) => myInterests.has(claveLugar(i)))
     const falla: Record<FiltroAfinable, boolean> = {
       age: person.age < filters.ageMin || person.age > filters.ageMax,
       availability: filters.availability !== 'any' && person.availability !== filters.availability && person.availability !== 'Cualquier día',
@@ -112,10 +120,10 @@ export function rankSuggestions(
     if (validIntents.length === 0) continue
     if (filters.intent !== 'any' && !validIntents.includes(filters.intent)) continue
 
-    const base = sharedInterests.length * 10 + validIntents.length * 5 + (person.verified ? 2 : 0)
+    const base = sharedInterests.length * 10 + (sameZone ? 8 : 0) + validIntents.length * 5 + (person.verified ? 2 : 0)
     const peso = pesoVisibilidad(person.completo ?? 60)
     const score = Math.round(base * peso * 100) / 100
-    out.push({ person, sharedIntents: validIntents, sharedInterests, score, fallas: fallas.length, peso, impulsado: !!person.impulsado })
+    out.push({ person, sameZone, sharedIntents: validIntents, sharedInterests, score, fallas: fallas.length, peso, impulsado: !!person.impulsado })
   }
 
   const orden = (a: Suggestion, b: Suggestion) => a.person.id.localeCompare(b.person.id)

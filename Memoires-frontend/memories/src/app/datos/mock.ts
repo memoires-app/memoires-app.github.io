@@ -9,6 +9,7 @@ export interface Person {
   name: string
   age: number
   city: string
+  zone?: string
   distanceKm?: number
   bio: string
   intents: Intent[]

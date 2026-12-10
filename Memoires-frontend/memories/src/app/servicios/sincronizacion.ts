@@ -44,6 +44,7 @@ export function aPersona(p: PerfilApi): Person {
     name: p.name || 'Sin nombre',
     age: p.age ?? 18,
     city: p.city ?? '',
+    zone: p.zone,
     distanceKm: p.distanceKm,
     bio: p.bio ?? '',
     intents: p.intents ?? [],
@@ -195,7 +196,7 @@ export class Sincronizacion implements Remoto {
   }
 
   async cargarDescubre() {
-    const lista = await this.social.descubrir()
+    const lista = await this.social.descubrir(this.store.me().city)
     this.store.setPersonas(lista.map(aPersona))
   }
 

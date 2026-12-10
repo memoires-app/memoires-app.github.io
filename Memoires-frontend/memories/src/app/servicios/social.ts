@@ -45,8 +45,8 @@ export interface ReporteApi {
 export class Social {
   private readonly api = inject(Api)
 
-  descubrir() {
-    return this.api.get<PerfilApi[]>('/discover')
+  descubrir(city: string) {
+    return this.api.get<PerfilApi[]>('/discover', city ? { city } : {})
   }
 
   decidir(id: string, cuerpo: { decision: 'like' | 'pass'; golden?: boolean; about?: string; comment?: string }) {

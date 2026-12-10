@@ -74,6 +74,7 @@
                 <h2 class="font-display text-[2.5rem]">{{ c.person.name }}, <span class="tabular-nums">{{ c.person.age }}</span></h2>
                 <p class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-ink-2">
                   <span class="inline-flex items-center gap-1"><app-icon name="map-pin" [size]="14" /> {{ c.person.city }}</span>
+                  @if (c.sameZone) { <span class="chip is-on">En tu zona</span> }
                   @if (c.person.distanceKm !== undefined) { <span>{{ c.person.distanceKm }} km aprox.</span> }
                   @if (c.person.verified) {
                     <app-seal kind="verified" label="Verificado" />
@@ -183,8 +184,8 @@
         <circle cx="100" cy="100" r="14" class="fill-ink" />
         <line x1="114" y1="100" x2="168" y2="64" class="stroke-ink-3" stroke-width="2" stroke-dasharray="4 5" />
       </svg>
-      <h2 class="font-display mt-4 text-5xl">Ya viste a todos</h2>
-      <p class="mt-3 max-w-[40ch] text-ink-2">Amplía tus filtros, agrega intereses o únete a un plan para conocer gente en persona.</p>
+      <h2 class="font-display mt-4 text-5xl">{{ store.demo ? 'Ya viste a todos' : 'Aún no hay perfiles cerca' }}</h2>
+      <p class="mt-3 max-w-[40ch] text-ink-2">{{ store.demo ? 'Amplía tus filtros, agrega intereses o únete a un plan para conocer gente en persona.' : 'Aparecerán aquí cuentas activas y verificadas de tu ciudad; primero quienes compartan zona, intereses e intención contigo.' }}</p>
       <div class="mt-6 flex flex-wrap justify-center gap-4">
         <a routerLink="/app/planes" class="btn btn-primary">Ver planes cerca <app-icon name="arrow-right" [size]="17" /></a>
         <a routerLink="/app/perfil" class="btn btn-ghost">Editar intereses</a>
