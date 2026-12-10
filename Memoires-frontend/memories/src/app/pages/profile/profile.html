@@ -1,0 +1,466 @@
+<div class="editor">
+  <!-- Vista previa en vivo, fija: así te ven en Descubre -->
+  <aside class="preview" aria-label="Vista previa de tu perfil">
+    <p class="preview-k">Así te ven</p>
+    <article class="preview-card" [style.view-transition-name]="expanded() ? null : 'profile-card'">
+      <div class="relative h-28">
+        <app-banner [decoration]="draft().decoration" [custom]="draft().customBanner" />
+        <app-effect [effect]="draft().effect" [count]="8" [name]="draft().name || 'mémoires'" />
+      </div>
+      <div class="px-5 pb-5">
+        <label class="avatar-upload -mt-10 mb-2 inline-block cursor-pointer" aria-label="Cambiar foto de perfil">
+          <app-avatar [name]="draft().name || 'Tú'" [hue]="260" [size]="80" [frame]="draft().frame" [photo]="draft().photo" [ring]="true" class="ring-4 ring-paper" />
+          <span class="avatar-upload-hint"><app-icon name="camera" [size]="20" /></span>
+          <input type="file" accept="image/*" class="sr-only" (change)="upload($event, 'photo')" />
+        </label>
+        <h2 class="font-display text-[2.25rem]" [style.color]="name().color" [attr.data-name-fx]="name().fx ?? null">{{ draft().name || 'Tu nombre' }}, {{ draft().age }}</h2>
+        <p class="mt-1 text-sm text-ink-2">{{ draft().city }}{{ draft().occupation ? ' · ' + draft().occupation : '' }}</p>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          @for (i of draft().intents; track i) {
+            <app-intent-badge [intent]="i" />
+          }
+        </div>
+        <p class="mt-3 line-clamp-3 whitespace-pre-line text-sm">{{ draft().bio || 'Escribe algo sobre ti.' }}</p>
+        @if (answered()[0]; as a) {
+          <div class="preview-prompt">
+            <p class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-2">{{ a.q }}</p>
+            <p class="mt-1 font-bold">{{ a.a }}</p>
+          </div>
+        }
+        <ul class="mt-3 flex flex-wrap gap-x-2">
+          @for (t of draft().interests.slice(0, 6); track t) {
+            <li class="chip">{{ t }}</li>
+          }
+        </ul>
+        <button class="btn btn-ghost btn-sm mt-3" (click)="toggleExpanded(true)">Ver en grande</button>
+      </div>
+    </article>
+  </aside>
+
+  <section class="steps" aria-labelledby="perfil-titulo">
+    <div class="steps-top">
+      <!-- Anillo de perfil completo -->
+      <div class="completo" role="img" [attr.aria-label]="'Perfil completo al ' + completo() + ' por ciento'">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="19" class="completo-track" />
+          <circle cx="22" cy="22" r="19" class="completo-fill" pathLength="100" [style.stroke-dashoffset]="100 - completo()" />
+        </svg>
+        <span class="font-display text-xl tabular-nums" aria-hidden="true">{{ completo() }}%</span>
+      </div>
+      <div class="min-w-0">
+        <h1 id="perfil-titulo" class="text-2xl font-extrabold">Tu perfil</h1>
+        <p class="text-sm text-ink-2">{{ visibilidad() }}</p>
+        <details class="guia">
+          <summary>Guía de perfil</summary>
+          <p class="mt-2 font-semibold">Lo que más te hace visible es gratis: verificarte y completar tu perfil. El plan de pago no reemplaza eso.</p>
+          <ul>
+            <li>Una foto donde se vea tu cara y otra haciendo algo que te gusta.</li>
+            <li>Tres preguntas respondidas con algo concreto, no «pregúntame».</li>
+            <li>Cinco intereses o más: son los hilos que te unen con otras personas.</li>
+            <li>Con 80 % o más apareces a más personas y puedes estar en «Tu hilo del día» de otros.</li>
+          </ul>
+        </details>
+        @if (falta().length) {
+          <ul class="faltan">
+            @for (f of falta().slice(0, 3); track f.key) {
+              <li><button class="falta" (click)="irAPieza(f)"><span class="falta-mas">+{{ f.sube }} %</span> {{ f.label }}</button></li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+
+    <nav class="steps-nav" [appPillGroup]="paso()" aria-label="Secciones del perfil">
+      <span class="group-pill" aria-hidden="true"></span>
+      @for (p of pasos; track p.key; let n = $index) {
+        <button type="button" class="intent-tab" [class.is-on]="paso() === p.key" [attr.aria-pressed]="paso() === p.key" (click)="paso.set(p.key)">
+          <span class="font-mono text-xs opacity-70">{{ n + 1 }}</span> {{ p.label }}
+        </button>
+      }
+    </nav>
+
+    @if (uploadError()) {
+      <p class="error-in mt-3 text-sm font-medium text-danger" role="alert">{{ uploadError() }}</p>
+    }
+
+    @for (current of [paso()]; track current) {
+      <div class="step-forward step">
+        @switch (current) {
+          @case ('sobre') {
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div class="float">
+                <input id="pn" class="field" placeholder=" " [ngModel]="draft().name" (ngModelChange)="patch({ name: $event })" />
+                <label for="pn">Nombre</label>
+              </div>
+              <div class="float">
+                <select id="pcity" class="field" [ngModel]="draft().city" (ngModelChange)="patch({ city: $event })">
+                  @for (c of cities; track c) {
+                    <option [value]="c">{{ c }}</option>
+                  }
+                </select>
+                <label for="pcity">Ciudad</label>
+              </div>
+            </div>
+            <div class="mt-6">
+              <label class="label" for="pb">Descripción</label>
+              <textarea id="pb" class="field min-h-28" maxlength="280" placeholder="Cuenta quién eres y qué te gusta hacer…" [ngModel]="draft().bio" (ngModelChange)="patch({ bio: $event })"></textarea>
+              <p class="mt-1 text-right font-mono text-xs tabular-nums text-ink-2">{{ draft().bio.length }}/280</p>
+            </div>
+
+            <h2 class="step-h">Tu forma de ser</h2>
+            @if (draft().personality; as e) {
+              <div class="ejes">
+                @for (x of ejes; track x.izq; let k = $index) {
+                  <div class="eje"><span>{{ x.izq }}</span><span class="eje-barra"><span class="eje-punto" [style.left.%]="50 + e[k] * 50"></span></span><span class="text-right">{{ x.der }}</span></div>
+                }
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm mt-2" (click)="testOpen.set(true)">Repetir el test</button>
+            } @else {
+              <p class="text-sm text-ink-2">Un test opcional de 12 afirmaciones. Afina tus sugerencias y suma 10 puntos a tu perfil.</p>
+              <button type="button" class="btn btn-soft btn-sm mt-2" (click)="testOpen.set(true)">Hacer el test</button>
+            }
+
+            <!-- Preguntas como tarjetas de prompt en carrusel -->
+            <h2 class="step-h">Tus preguntas</h2>
+            <div class="prompts" role="list">
+              @for (p of draft().prompts; track $index; let i = $index) {
+                <article class="prompt" role="listitem" [class.is-done]="!!p.a.trim()">
+                  <p class="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-2">Pregunta {{ i + 1 }}</p>
+                  <h3 class="mt-1 text-lg font-bold leading-tight">{{ p.q }}</h3>
+                  <textarea class="prompt-a" maxlength="90" rows="3" [attr.aria-label]="'Tu respuesta a: ' + p.q" placeholder="Tu respuesta…" [ngModel]="p.a" (ngModelChange)="setPrompt(i, { a: $event })"></textarea>
+                  @if (cambiando() === i) {
+                    <div class="mt-2 flex flex-wrap gap-1" role="group" aria-label="Elegir otra pregunta">
+                      @for (o of preguntasLibres(); track o) {
+                        <button appChip [selected]="false" (click)="setPrompt(i, { q: o }); cambiando.set(null)">{{ o }}</button>
+                      }
+                    </div>
+                  } @else {
+                    <button class="btn btn-ghost btn-sm mt-auto self-start" (click)="cambiando.set(i)">Cambiar pregunta</button>
+                  }
+                </article>
+              }
+            </div>
+
+            <h2 class="step-h">Lo demás, en etiquetas</h2>
+            <div class="grid gap-6 sm:grid-cols-2">
+              <app-tag-field label="Idiomas" [values]="draft().languages" [options]="languageOptions" (changed)="patch({ languages: $event })" />
+              <app-tag-field label="Disponibilidad" [values]="[draft().availability]" [options]="availabilityOptions" [max]="1" (changed)="patch({ availability: $event[0] ?? 'Cualquier día' })" />
+              <app-tag-field label="Trabajo" [values]="draft().occupation ? [draft().occupation] : []" [max]="1" [allowCustom]="true" placeholder="A qué te dedicas" (changed)="patch({ occupation: $event[0] ?? '' })" />
+              <app-tag-field label="Estudios" [values]="draft().education ? [draft().education] : []" [max]="1" [allowCustom]="true" placeholder="Qué estudias o estudiaste" (changed)="patch({ education: $event[0] ?? '' })" />
+            </div>
+
+            <h2 class="step-h">Favoritos</h2>
+            <div class="grid gap-6 sm:grid-cols-3">
+              <div class="float"><input id="fmus" class="field" placeholder=" " [ngModel]="draft().favorites.music" (ngModelChange)="setFavorite('music', $event)" /><label for="fmus">Música</label></div>
+              <div class="float"><input id="fmov" class="field" placeholder=" " [ngModel]="draft().favorites.movie" (ngModelChange)="setFavorite('movie', $event)" /><label for="fmov">Película</label></div>
+              <div class="float"><input id="ffood" class="field" placeholder=" " [ngModel]="draft().favorites.food" (ngModelChange)="setFavorite('food', $event)" /><label for="ffood">Comida</label></div>
+            </div>
+            <fieldset class="mt-6">
+              <legend class="label">Género (opcional)</legend>
+              <div class="flex flex-wrap gap-1">
+                @for (g of genderOrder; track g) {
+                  <button appChip [selected]="draft().gender === g" (click)="patch({ gender: g })">{{ genderInfo[g].label }}</button>
+                }
+                <button appChip [selected]="draft().gender === 'unsaid'" (click)="patch({ gender: 'unsaid' })">Prefiero no decirlo</button>
+              </div>
+            </fieldset>
+          }
+          @case ('intereses') {
+            <p class="max-w-[52ch] text-ink-2">Los que elijas son los hilos del mapa de Descubre: mientras más compartas con alguien, más cerca aparece.</p>
+            <div class="mt-4">
+              <app-interest-picker [selected]="draft().interests" (toggled)="toggleInterest($event)" />
+            </div>
+          }
+          @case ('busca') {
+            <p class="max-w-[52ch] text-ink-2">Activa las intenciones que buscas. Cada una tiene sus propias preferencias.</p>
+            <div class="intent-cards">
+              @for (i of intentOrder; track i) {
+                @let on = draft().intents.includes(i);
+                <article class="intent-card" [attr.data-intent]="i" [class.is-on]="on">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="intent-glyph" aria-hidden="true"><app-icon [name]="intentIcons[i]" [size]="22" /></span>
+                    <button type="button" role="switch" class="switch" [attr.aria-checked]="on" [attr.aria-label]="intents[i].label" (click)="toggleIntent(i)">
+                      <span class="switch-thumb"></span>
+                    </button>
+                  </div>
+                  <h3 class="mt-3 text-xl font-bold">{{ intents[i].label }}</h3>
+                  <p class="mt-1 text-sm text-ink-2">{{ intents[i].description }}</p>
+                  @if (on && prefIntents().includes(i)) {
+                    <app-intent-prefs class="mt-4 block" [intent]="i" [value]="prefsOf(i)" (valueChange)="setPrefs(i, $event)" />
+                  }
+                </article>
+              }
+            </div>
+          }
+          @case ('momentos') {
+            <p class="max-w-[52ch] text-ink-2">Hasta 6 fotos. Arrástralas para ordenarlas (o enfócalas y usa ← →).</p>
+            <ul class="polaroids">
+              @for (g of draft().gallery; track $index; let i = $index) {
+                <li
+                  class="polaroid"
+                  [style.--r]="(i % 2 ? 2.5 : -2) + 'deg'"
+                  [class.is-drag]="arrastrando() === i"
+                  draggable="true"
+                  tabindex="0"
+                  [attr.aria-label]="'Momento ' + (i + 1) + ' de ' + draft().gallery.length"
+                  (dragstart)="arrastrando.set(i)"
+                  (dragend)="arrastrando.set(null)"
+                  (dragover)="$event.preventDefault()"
+                  (drop)="soltarMomento($event, i)"
+                  (keydown)="teclaMomento($event, i)"
+                >
+                  <img [src]="g" alt="" class="polaroid-img" draggable="false" />
+                  <button type="button" class="polaroid-x" [attr.aria-label]="'Quitar momento ' + (i + 1)" (click)="removeMoment(i)"><app-icon name="x" [size]="15" /></button>
+                </li>
+              }
+              @if (revelando()) {
+                <li class="polaroid is-loading" aria-live="polite"><span class="polaroid-img reveal"></span><span class="font-mono text-xs">Revelando…</span></li>
+              }
+              @if (draft().gallery.length < 6 && !revelando()) {
+                <li>
+                  <label class="polaroid polaroid-add">
+                    <app-icon name="image-plus" [size]="24" />
+                    <span class="text-sm font-semibold">Agregar momento</span>
+                    <input type="file" accept="image/*" class="sr-only" (change)="addMoment($event)" />
+                  </label>
+                </li>
+              }
+            </ul>
+            <label class="btn btn-ghost btn-sm mt-6 cursor-pointer">
+              Subir fondo propio para tu perfil
+              <input type="file" accept="image/*" class="sr-only" (change)="upload($event, 'customBanner')" />
+            </label>
+            @if (draft().customBanner) {
+              <button class="btn btn-ghost btn-sm ml-4" (click)="patch({ customBanner: undefined })">Quitar fondo propio</button>
+            }
+          }
+          @case ('estilo') {
+            <div class="shape-bar" [appPillGroup]="tab()" role="tablist" aria-label="Tipo de estilo">
+              <span class="group-pill" aria-hidden="true"></span>
+              @for (t of tabs.slice(1); track t.key) {
+                <button type="button" role="tab" class="intent-tab" [class.is-on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">
+                  {{ t.label }} <span class="tab-count tabular-nums">{{ t.count }}</span>
+                </button>
+              }
+            </div>
+            <div class="mt-6">
+              @switch (tab()) {
+          @case ('themes') {
+            <p class="max-w-[52ch] text-sm text-ink-3">
+              Cada tema combina fondo, marco, efecto y estilo de nombre. Están inspirados en géneros y estéticas del cine, las series y la ciencia
+              ficción, no en obras concretas. Después puedes cambiar cualquier pieza por separado.
+            </p>
+            @for (g of themeGroups; track g.group) {
+              <h3 class="mb-3 mt-7 text-lg font-bold">{{ g.group }}</h3>
+              <div class="theme-grid stagger">
+                @for (t of g.items; track t.key) {
+                  @let nm = nameOf(t.name);
+                  <button type="button" class="theme-card" [attr.aria-pressed]="themeActive(t)" (click)="applyTheme(t)">
+                    <span class="theme-scene">
+                      <app-banner [decoration]="t.banner" [preview]="true" />
+                      <app-effect [effect]="t.effect" [count]="7" [preview]="true" />
+                      <span class="theme-avatar">
+                        <app-avatar [name]="draft().name || 'Tú'" [hue]="260" [size]="40" [frame]="t.frame" [photo]="draft().photo" />
+                      </span>
+                      @if (t.rarity) {
+                        <span class="rarity" [attr.data-rarity]="t.rarity">{{ rarityLabel[t.rarity] }}</span>
+                      }
+                      @if (!themeUsable(t)) {
+                        <span class="decor-lock"><app-icon name="lock" [size]="14" /></span>
+                      }
+                    </span>
+                    <span class="theme-body">
+                      <span class="block font-bold leading-tight" [style.color]="nm.color" [class.italic]="nm.italic" [attr.data-name-fx]="nm.fx ?? null">{{ t.label }}</span>
+                      <span class="mt-1 block text-xs text-ink-3">{{ t.idea }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+          }
+          @case ('banners') {
+            <label class="upload-tile">
+              <app-icon name="image-plus" [size]="22" />
+              <span><span class="block font-semibold">Sube el fondo que quieras</span><span class="block text-sm text-ink-3">Cualquier imagen de tu dispositivo</span></span>
+              <input type="file" accept="image/*" class="sr-only" (change)="upload($event, 'customBanner')" />
+            </label>
+            @for (g of bannerGroups; track g.group) {
+              <h3 class="mb-3 mt-7 text-lg font-bold">{{ g.group }}</h3>
+              <div class="decor-grid stagger">
+                @for (b of g.items; track b.key) {
+                  <button type="button" class="decor-tile" [attr.aria-pressed]="!draft().customBanner && draft().decoration === b.key" (click)="patch({ decoration: b.key, customBanner: undefined })">
+                    <span class="decor-swatch">
+                      <app-banner [decoration]="b.key" [preview]="true" />
+                      @if (!usable(b)) {
+                        <span class="decor-lock"><app-icon name="lock" [size]="14" /></span>
+                      }
+                    </span>
+                    {{ b.label }}
+                  </button>
+                }
+              </div>
+            }
+          }
+          @case ('frames') {
+            @for (g of frameGroups; track g.group) {
+            <h3 class="mb-3 mt-7 text-lg font-bold first:mt-0">{{ g.group }}</h3>
+            <div class="decor-grid stagger">
+              @for (f of g.items; track f.key) {
+                <button type="button" class="decor-tile" [attr.aria-pressed]="draft().frame === f.key" (click)="patch({ frame: f.key })">
+                  <span class="decor-swatch frame-swatch grid place-items-center bg-paper-3">
+                    <app-avatar [name]="draft().name || 'Tú'" [hue]="260" [size]="46" [frame]="f.key" [photo]="draft().photo" />
+                    @if (!usable(f)) {
+                      <span class="decor-lock"><app-icon name="lock" [size]="14" /></span>
+                    }
+                  </span>
+                  {{ f.label }}
+                </button>
+              }
+            </div>
+            }
+          }
+          @case ('effects') {
+            @for (g of effectGroups; track g.group) {
+            <h3 class="mb-3 mt-7 text-lg font-bold first:mt-0">{{ g.group }}</h3>
+            <div class="decor-grid stagger">
+              @for (e of g.items; track e.key) {
+                <button type="button" class="decor-tile" [attr.aria-pressed]="draft().effect === e.key" (click)="patch({ effect: e.key })">
+                  <span class="decor-swatch fx-tile">
+                    <app-effect [effect]="e.key" [count]="6" [preview]="true" />
+                    @if (!usable(e)) {
+                      <span class="decor-lock"><app-icon name="lock" [size]="14" /></span>
+                    }
+                  </span>
+                  {{ e.label }}
+                </button>
+              }
+            </div>
+            }
+          }
+          @case ('names') {
+            <div class="grid gap-2 sm:grid-cols-2">
+              @for (n of nameStyles; track n.key) {
+                <button type="button" class="name-tile" [attr.aria-pressed]="draft().nameStyle === n.key" (click)="patch({ nameStyle: n.key })">
+                  <span class="font-display text-[1.75rem]" [style.color]="n.color" [attr.data-name-fx]="n.fx ?? null">{{ draft().name || 'Tu nombre' }}</span>
+                  <span class="flex items-center gap-1.5 text-xs text-ink-3">
+                    {{ n.label }}
+                    @if (!usable(n)) {
+                      <app-icon name="lock" [size]="13" />
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+          }
+              }
+            </div>
+          }
+          @case ('seguridad') {
+            <ul class="safe-list">
+              <li class="is-verified"><app-seal kind="verified" size="md" /><div><p class="font-bold">Verificación</p>
+                @if (store.verified()) {
+                  <p class="text-sm text-ink-2">Edad e identidad verificadas con INE y prueba de vida. Tu sello se ve en Descubre.</p>
+                } @else {
+                  <p class="text-sm text-ink-2">Sin verificar no apareces a nadie ni puedes conectar. Es gratis siempre.</p>
+                  <button type="button" class="btn btn-primary btn-sm mt-2" (click)="verifyOpen.set(true)">Verifícate para conectar</button>
+                }
+              </div></li>
+              <li><app-seal kind="private" size="md" /><div><p class="font-bold">Ubicación</p><p class="text-sm text-ink-2">Solo mostramos {{ draft().city }}. Nunca coordenadas.</p></div></li>
+              <li><app-seal kind="block" size="md" /><div><p class="font-bold">Personas bloqueadas: {{ store.blocked().length }}</p><p class="text-sm text-ink-2">Dejan de verte y no pueden escribirte.</p></div></li>
+              <li><app-seal kind="safe" size="md" /><div><p class="font-bold">Chat solo con interés mutuo</p><p class="text-sm text-ink-2">Nadie te escribe si tú no mostraste interés.</p></div></li>
+            </ul>
+            <a routerLink="/app/ajustes" class="btn btn-ghost mt-4">Más privacidad en Ajustes</a>
+          }
+          @case ('compartir') {
+            <div class="share">
+              <app-profile-qr class="w-44 shrink-0" [url]="shareUrl()" label="Código QR para abrir tu perfil" />
+              <div>
+                <h2 class="text-xl font-bold">Comparte tu perfil</h2>
+                <p class="mt-2 max-w-[40ch] text-ink-2">Quien lo escanee abre tu perfil y solo ve lo que ya es público.</p>
+                <button class="btn btn-primary mt-4" (click)="copyLink()">Copiar enlace <app-icon name="arrow-right" [size]="17" /></button>
+              </div>
+            </div>
+          }
+        }
+
+        <div class="step-foot">
+          @if (pasoIndex() > 0) {
+            <button class="btn btn-ghost" (click)="irA(-1)"><app-icon name="arrow-left" [size]="16" /> {{ pasos[pasoIndex() - 1].label }}</button>
+          }
+          @if (pasoIndex() < pasos.length - 1) {
+            <button class="btn btn-ghost ml-auto" (click)="irA(1)">{{ pasos[pasoIndex() + 1].label }} <app-icon name="arrow-right" [size]="16" /></button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (dirty()) {
+      <div animate.leave="bar-out" class="save-bar rise-in">
+        @if (lockedTier(); as t) {
+          <a routerLink="/app/suscripcion" class="mr-auto text-sm font-semibold text-lila underline">Estás probando un estilo de {{ t === 'grand' ? 'Grand' : 'Lucidité' }}</a>
+        }
+        <button class="btn btn-ghost" (click)="discard()">Descartar</button>
+        <button #saveBtn class="btn btn-primary px-8" [disabled]="draft().intents.length === 0 || !!lockedTier()" (click)="save()">Guardar cambios</button>
+      </div>
+    }
+  </section>
+</div>
+
+@if (expanded()) {
+  <div class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/50 p-4 sm:p-8" role="presentation" (click)="toggleExpanded(false)">
+    <article
+      class="relative w-full max-w-2xl overflow-hidden rounded-(--radius-sheet) bg-paper shadow-(--shadow-float)"
+      style="view-transition-name: profile-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Así te ven los demás"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="toggleExpanded(false)"
+    >
+      <div class="relative h-52">
+        <app-banner [decoration]="draft().decoration" [custom]="draft().customBanner" />
+        <app-effect [effect]="draft().effect" [count]="16" [name]="draft().name || 'mémoires'" />
+        <button class="glass-icon absolute right-3 top-3" aria-label="Cerrar vista ampliada" (click)="toggleExpanded(false)"><app-icon name="x" [size]="18" /></button>
+      </div>
+      <div class="px-6 pb-8">
+        <app-avatar class="-mt-16 inline-block ring-[6px] ring-paper" [name]="draft().name || 'Tú'" [hue]="260" [size]="128" [frame]="draft().frame" [photo]="draft().photo" />
+        <h2 class="font-display mt-3 text-[clamp(2.5rem,7vw,3.75rem)]" [style.color]="name().color" [attr.data-name-fx]="name().fx ?? null">{{ draft().name || 'Tu nombre' }}, {{ draft().age }}</h2>
+        <p class="mt-1 text-ink-2">{{ draft().city }}</p>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          @for (i of draft().intents; track i) {
+            <app-intent-badge [intent]="i" size="md" />
+          }
+        </div>
+        <p class="mt-5 max-w-[60ch] whitespace-pre-line text-lg">{{ draft().bio || 'Escribe algo sobre ti.' }}</p>
+        @if (answered().length) {
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            @for (p of answered(); track p.q) {
+              <div class="card p-4">
+                <p class="text-sm font-semibold text-ink-2">{{ p.q }}</p>
+                <p class="mt-1 text-lg font-bold leading-snug">{{ p.a }}</p>
+              </div>
+            }
+          </div>
+        }
+        <h3 class="mt-6 text-sm font-bold uppercase tracking-wide text-ink-2">Intereses</h3>
+        <ul class="mt-2 flex flex-wrap gap-1.5">
+          @for (t of draft().interests; track t) {
+            <li class="chip">{{ t }}</li>
+          }
+        </ul>
+        <a routerLink="/app/persona/me" class="link-soft mt-6 inline-block text-sm font-semibold">Abrir mi perfil completo</a>
+      </div>
+    </article>
+  </div>
+}
+
+@if (verifyOpen()) {
+  <app-verify-sheet (closed)="verifyOpen.set(false)" />
+}
+@if (idOpen()) {
+  <app-verify-sheet nivel="id" (closed)="idOpen.set(false)" />
+}
+@if (testOpen()) {
+  <app-test-sheet (closed)="testOpen.set(false)" (done)="patch({ personality: $event }); testOpen.set(false)" />
+}

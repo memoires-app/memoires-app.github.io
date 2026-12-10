@@ -1,0 +1,2 @@
+<canvas #lienzo class="qr" role="img" tabindex="0" [attr.aria-label]="etiqueta()" data-estado="espera"></canvas>
+<a class="qr-enlace" [href]="url()">@for (parte of partes(); track $index) {@if ($index) {/<wbr />}{{ parte }}}</a>

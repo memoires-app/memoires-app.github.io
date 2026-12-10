@@ -1,0 +1,34 @@
+# Dependencias
+node_modules/
+backend/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Variables de entorno: nunca se suben, solo el ejemplo
+.env
+.env.*
+!.env.example
+
+# Compilados y caché
+dist/
+.angular/
+coverage/
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Configuración local de herramientas de diseño
+.impeccable/
+
+# Backend: base SQLite local y archivos subidos
+backend/data/
+backend/uploads/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Configuración local del editor/agente
+.claude/

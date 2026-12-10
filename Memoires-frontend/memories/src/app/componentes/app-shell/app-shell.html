@@ -1,0 +1,54 @@
+<div class="min-h-dvh">
+  <a href="#contenido" class="sr-only z-50 rounded-full bg-tint-fill px-4 py-2 text-on-tint focus:not-sr-only focus:fixed focus:left-4 focus:top-4" (click)="skipToContent($event)">
+    Saltar al contenido
+  </a>
+
+  <app-command-bar [items]="nav()" [active]="activeIndex()" />
+  @if (store.cargando()) {
+    <div class="sincronizando" role="status"><span class="sr-only">Cargando tus datos</span></div>
+  }
+
+  <main id="contenido" tabindex="-1" class="vt-page canvas outline-none" [attr.data-page]="page()">
+    <router-outlet />
+  </main>
+
+  <app-dock [items]="nav()" [active]="activeIndex()" />
+  @if (mando.verificarAbierto()) {
+    <app-verify-sheet (closed)="mando.verificarAbierto.set(false)" />
+  }
+  @if (mando.paletaAbierta()) {
+    <app-command-palette />
+  }
+
+  @if (nudgeOpen()) {
+    <app-modal title="Llevas un buen rato aquí" (closed)="store.snooze(15)">
+      <p class="text-ink-2">
+        Hoy has usado mémoires durante <strong class="text-ink">{{ store.minutesToday() }} minutos</strong>. Conocer gente también pasa fuera
+        de la pantalla: quizá es buen momento para estirarte, tomar agua o salir a caminar.
+      </p>
+      <div class="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
+        <button class="btn btn-primary flex-1" (click)="takeBreak()">Tomar un descanso</button>
+        <button class="btn btn-ghost flex-1" (click)="store.snooze(15)">Seguir 15 minutos más</button>
+      </div>
+    </app-modal>
+  }
+
+  @if (matchPerson(); as person) {
+    <app-modal title="¡Es una conexión!" (closed)="store.clearMatch()">
+      <div class="text-center">
+        <div class="my-4 flex justify-center">
+          <div class="relative flex items-center" [attr.data-intent]="person.intents[0]">
+            <span class="match-ring" aria-hidden="true"></span>
+            <app-avatar [name]="displayName()" [hue]="260" [size]="84" [frame]="store.me().frame" [photo]="store.me().photo" class="match-left ring-4 ring-paper" />
+            <app-avatar [name]="person.name" [hue]="person.hue" [size]="84" [frame]="person.frame" class="match-right -ml-5 ring-4 ring-paper" />
+          </div>
+        </div>
+        <p class="enter text-ink-2" style="--d: 420ms">A {{ person.name }} también le interesa conocerte. Ya pueden conversar.</p>
+        <div class="enter mt-6 flex flex-col gap-2 sm:flex-row-reverse" style="--d: 520ms">
+          <button class="btn btn-primary flex-1" (click)="openMatchChat(person.id)">Enviar mensaje</button>
+          <button class="btn btn-ghost flex-1" (click)="store.clearMatch()">Seguir descubriendo</button>
+        </div>
+      </div>
+    </app-modal>
+  }
+</div>

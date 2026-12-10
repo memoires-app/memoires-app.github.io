@@ -1,0 +1,99 @@
+:host {
+  color: var(--color-on-avatar);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.avatar-core {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+/* Aro: un anillo del color del marco, recortado con máscara */
+.avatar-frame,
+.af-glow {
+  position: absolute;
+  inset: calc(var(--t) * -1);
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + 0.5px));
+  pointer-events: none;
+}
+.af-glow {
+  filter: blur(calc(var(--t) * 1.4));
+  opacity: 0.7;
+  animation: af-breathe 3.2s ease-in-out infinite alternate;
+}
+.af-dash {
+  -webkit-mask:
+    radial-gradient(farthest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + 0.5px)),
+    repeating-conic-gradient(#000 0 14deg, transparent 14deg 22deg);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(farthest-side, transparent calc(100% - var(--t)), #000 calc(100% - var(--t) + 0.5px)) intersect,
+    repeating-conic-gradient(#000 0 14deg, transparent 14deg 22deg);
+  animation: af-spin 24s linear infinite;
+}
+.af-double {
+  position: absolute;
+  inset: calc(var(--t) * -2.4);
+  border: max(1px, calc(var(--t) * 0.4)) solid;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.af-orbit {
+  position: absolute;
+  inset: calc(var(--t) * -2.2);
+  border-radius: 50%;
+  animation: af-spin 9s linear infinite;
+  pointer-events: none;
+}
+.af-moon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--t) * 1.6);
+  height: calc(var(--t) * 1.6);
+  margin-left: calc(var(--t) * -0.8);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Anillo de intención y sello de verificación */
+:host(.has-ring) {
+  box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--tint);
+}
+.avatar-seal {
+  position: absolute;
+  right: -2%;
+  bottom: -2%;
+  display: grid;
+  place-items: center;
+  width: max(16px, 30%);
+  height: max(16px, 30%);
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+.avatar-seal svg {
+  width: 70%;
+  height: 70%;
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes af-spin { to { transform: rotate(1turn); } }
+@keyframes af-breathe { from { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .af-glow,
+  .af-dash,
+  .af-orbit { animation: none; }
+}

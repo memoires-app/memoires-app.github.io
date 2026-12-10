@@ -1,0 +1,194 @@
+:host {
+  display: block;
+}
+
+/* ── Héroe: lienzo completo, titular abajo a la izquierda ─────────── */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: hidden;
+}
+.hero-top {
+  position: absolute;
+  inset: 1rem 1rem auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.hero-top > * { pointer-events: auto; }
+@media (min-width: 768px) {
+  .hero-top { inset: 1.5rem 2.5rem auto; }
+}
+.hero-copy {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 2rem;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-copy > * { pointer-events: auto; }
+@media (min-width: 768px) {
+  .hero-copy { left: 2.5rem; right: auto; bottom: 3rem; max-width: 46rem; }
+}
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-ink-2);
+}
+.hero-title {
+  margin-top: 0.75rem;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.hero-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.hero-intent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-paper) 80%, transparent);
+  backdrop-filter: blur(8px);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  transition: background-color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
+}
+.hero-intent:active { transform: translateY(2px); }
+@media (hover: hover) and (pointer: fine) {
+  .hero-intent:hover { background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--tint-ink); }
+}
+.hero-scroll {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  rotate: 90deg;
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+@media (min-width: 768px) {
+  .hero-scroll { display: grid; right: 2.5rem; bottom: 3rem; }
+}
+
+/* ── Capítulos: la escena se queda fija y el texto pasa ──────────── */
+.story {
+  position: relative;
+  display: grid;
+  gap: 0 3rem;
+  padding: 0 1rem;
+  border-top: 1px solid var(--color-line);
+}
+@media (min-width: 900px) {
+  .story { grid-template-columns: 1fr 1fr; padding: 0 2.5rem; }
+}
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 55svh;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  background: linear-gradient(var(--color-paper) 80%, transparent);
+}
+@media (min-width: 900px) {
+  .story-stage { order: 2; height: 100svh; background: none; }
+}
+.scene { width: min(100%, 30rem); height: auto; overflow: visible; }
+.story-step {
+  min-height: 80svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--color-line);
+  transition: border-color var(--dur-3) ease;
+}
+.story-step.is-on { border-left-color: var(--brand-tint); box-shadow: -1px 0 0 var(--brand-tint); }
+
+.scene-orbit { fill: none; stroke: var(--color-line); stroke-dasharray: 3 7; }
+.scene-me { fill: var(--color-ink); }
+.scene-me-label { fill: var(--color-paper); font-size: 14px; font-weight: 800; text-anchor: middle; }
+.scene-dot { fill: var(--tint); }
+.scene-node { fill: var(--brand-tint); }
+.scene-thread { stroke: var(--brand-tint); stroke-width: 1.5; }
+.scene-knot { fill: none; stroke: var(--brand-tint); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.scene-bubble { fill: var(--color-paper-2); stroke: var(--color-line-strong); }
+.scene-bubble-me { fill: var(--brand-fill); stroke: none; }
+
+.scene-intent,
+.scene-person,
+.scene-chat {
+  transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out);
+  transform-origin: 200px 200px;
+}
+.scene-person,
+.scene-chat { opacity: 0; }
+.scene-person { transform: scale(1.6); }
+.scene[data-ch='1'] .scene-intent { opacity: 0.35; transform: scale(1.15); }
+.scene[data-ch='1'] .scene-person { opacity: 1; transform: none; transition-delay: calc(var(--p) * 70ms); }
+.scene[data-ch='2'] .scene-intent { opacity: 0.15; }
+.scene[data-ch='2'] .scene-person { opacity: 0.35; transform: none; }
+.scene[data-ch='2'] .scene-chat { opacity: 1; }
+.scene[data-ch='2'] .scene-knot { animation: knot 800ms var(--ease-out) forwards; }
+@keyframes knot { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene[data-ch='2'] .scene-knot { stroke-dashoffset: 0; }
+}
+
+/* ── Seguridad: el sello grande a la izquierda ───────────────────── */
+.safety {
+  display: grid;
+  gap: 2rem;
+  padding: 6rem 1rem;
+  background: var(--color-paper-2);
+}
+@media (min-width: 900px) {
+  .safety { grid-template-columns: 18rem 1fr; padding: 8rem 2.5rem; align-items: start; }
+}
+.safety-seal app-seal {
+  display: inline-flex;
+  scale: 2.6;
+  transform-origin: left top;
+  margin: 1rem 0 6rem 0.5rem;
+}
+.safety-list {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+@media (min-width: 640px) {
+  .safety-list { grid-template-columns: 1fr 1fr; }
+}
+.safety-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  color: var(--color-ink-2);
+}
+.safety-list strong { display: block; color: var(--color-ink); }
+
+.prices {
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: 6rem 1rem;
+}
+@media (min-width: 768px) {
+  .prices { padding: 8rem 2.5rem; }
+}
+
+/* Lo que queda bajo el pliegue no se calcula hasta acercarse */
+.safety, .prices, app-footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }

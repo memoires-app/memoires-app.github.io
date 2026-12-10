@@ -1,0 +1,856 @@
+@import "tailwindcss";
+
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* ═══════════════════════════════════════════════════════════════════════
+   mémoires · "Constelación de intenciones"
+   Fuente de verdad del sistema. Las decisiones están explicadas en DESIGN.md.
+   - Dos bases neutras (papel y tinta) y una tinta que pone la intención activa
+     (data-intent en <html> o en cualquier contenedor).
+   - Paleta de *disco* (iroFactory, MIT) ajustada a AA: rosa, mostaza, cielo,
+     menta e índigo. Contrastes medidos en DESIGN.md §2.
+   - Mémoires Display: Blackout Midnight (Tyler Finck, OFL) ampliada con
+     Fontificar. "Blackout" es nombre reservado; por eso se llama distinto.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Memoires Display";
+  src: url("../public/fonts/MemoiresDisplay-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Memoires Display", "Plus Jakarta Sans Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+  /* Bases */
+  --color-paper: #f7f5f0;
+  --color-paper-2: #efece5;
+  --color-paper-3: #e5e1d8;
+  --color-line: #d8d4cc;
+  --color-line-strong: #8e877c;
+  --color-ink: #1a1814;
+  --color-ink-2: #57524b;
+  --color-ink-3: #6e6860;
+
+  /* Intenciones como texto (fijas, para insignias) */
+  --color-romance: #b03a5f;
+  --color-friend: #875a06;
+  --color-plan: #2c5bb4;
+  --color-hobby: #21714a;
+  --color-brand: #4a50c8;
+
+  /* Estados */
+  --color-danger: #b42424;
+  --color-danger-wash: #f6e3e0;
+  --color-lila: #7a3cb8;
+  --color-lila-wash: #efe6f8;
+
+  /* Sello dorado (identificación oficial, opcional) */
+  --color-gold: #8a6410;
+
+  /* Inicial sobre el círculo del avatar (todos los tonos tienen la misma luz) */
+  --color-on-avatar: #ffffff;
+
+  /* Botón de PayPal: su amarillo de marca es obligatorio */
+  --color-paypal: #ffc439;
+  --color-on-paypal: #1f1a33;
+
+  --radius-field: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+
+  /* Movimiento (de mirai): salir y frenar, ir y volver, asentarse con rebote */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.062, 0.209, 0.391, 0.574, 0.737, 0.869, 0.966, 1.031, 1.067, 1.082, 1.082, 1.072, 1.058, 1.043, 1.028, 1.016, 1.006, 1, 0.996, 0.994, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999, 1);
+
+  /* Profundidad plana: solo lo que flota lleva sombra */
+  --shadow-lift: 0 1px 2px rgb(26 24 20 / 0.06), 0 12px 28px -18px rgb(26 24 20 / 0.35);
+  --shadow-float: 0 2px 6px rgb(26 24 20 / 0.08), 0 24px 60px -20px rgb(26 24 20 / 0.32);
+}
+
+/* La tinta activa se resuelve en el elemento que la usa: un contenedor con
+   data-intent tiñe solo lo que tiene dentro. */
+@theme inline {
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-tint-fill: var(--tint-fill);
+  --color-on-tint: var(--on-tint);
+  --color-wash: var(--wash);
+
+  --color-romance-tint: var(--romance-tint);
+  --color-friend-tint: var(--friend-tint);
+  --color-plan-tint: var(--plan-tint);
+  --color-hobby-tint: var(--hobby-tint);
+  --color-romance-wash: var(--romance-wash);
+  --color-friend-wash: var(--friend-wash);
+  --color-plan-wash: var(--plan-wash);
+  --color-hobby-wash: var(--hobby-wash);
+}
+
+:root {
+  color-scheme: light;
+  --dur-1: 150ms;
+  --dur-2: 250ms;
+  --dur-3: 400ms;
+  --dur-4: 600ms;
+  --spring: var(--ease-spring);
+
+  /* QR del rosal: siempre oscuro sobre claro para que se pueda leer.
+     Claro: beige y violeta. Nocturno (abajo): durazno, morado y naranja. */
+  --color-qr-paper: #f6f0e4;
+  --color-qr-ink: #2a2361;
+  --color-qr-rose: #4a50c8;
+  --color-qr-rose-2: #2a2361;
+  --color-qr-leaf: #2f4a35;
+  --color-qr-leaf-2: #3a3a6a;
+  --color-qr-stem: #b3a993;
+  --color-qr-petal: #c9c4ef;
+
+  /* Orilla mojada de la mancha de tinta al cambiar de tema */
+  --color-ink-rim: #d9c8a8;
+
+  /* Cuatro valores por intención: pigmento, texto, relleno de botón y su texto, lavado */
+  --brand-tint: #4a50c8; --brand-ink: #4a50c8; --brand-fill: #4a50c8; --brand-on: #ffffff; --brand-wash: #e8e8f6;
+  --romance-tint: #d04a72; --romance-ink: #b03a5f; --romance-fill: #b03a5f; --romance-on: #ffffff; --romance-wash: #f7e5eb;
+  --friend-tint: #e09a1e; --friend-ink: #875a06; --friend-fill: #e09a1e; --friend-on: #1a1814; --friend-wash: #f7ecd5;
+  --plan-tint: #3a6fd0; --plan-ink: #2c5bb4; --plan-fill: #2c5bb4; --plan-on: #ffffff; --plan-wash: #e3eaf7;
+  --hobby-tint: #2e9a62; --hobby-ink: #21714a; --hobby-fill: #21714a; --hobby-on: #ffffff; --hobby-wash: #dff0e6;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-gold: #e2b85a;
+  --color-paper: #16140f;
+  --color-paper-2: #211e19;
+  --color-paper-3: #2c2923;
+  --color-line: #3a3630;
+  --color-line-strong: #6e675d;
+  --color-ink: #f2eee7;
+  --color-ink-2: #b4aca1;
+  --color-ink-3: #9a9288;
+
+  --color-romance: #f2729a;
+  --color-friend: #f0b040;
+  --color-plan: #7fa6f5;
+  --color-hobby: #4ccb8a;
+  --color-brand: #9096f6;
+  --color-danger: #f36767;
+  --color-danger-wash: #3a1d1b;
+  --color-lila: #b884f0;
+  --color-lila-wash: #2c2236;
+
+  --color-qr-paper: #f5e6d3;
+  --color-qr-ink: #2b1842;
+  --color-qr-rose: #a3420f;
+  --color-qr-rose-2: #2b1842;
+  --color-qr-leaf: #3b2457;
+  --color-qr-leaf-2: #4a2d1c;
+  --color-qr-stem: #c4a98f;
+  --color-qr-petal: #f3b98a;
+  --color-ink-rim: #3b2457;
+
+  --brand-tint: #9096f6; --brand-ink: #9096f6; --brand-fill: #9096f6; --brand-on: #16140f; --brand-wash: #23233a;
+  --romance-tint: #f2729a; --romance-ink: #f2729a; --romance-fill: #f2729a; --romance-on: #16140f; --romance-wash: #351f27;
+  --friend-tint: #f0b040; --friend-ink: #f0b040; --friend-fill: #f0b040; --friend-on: #16140f; --friend-wash: #33291a;
+  --plan-tint: #7fa6f5; --plan-ink: #7fa6f5; --plan-fill: #7fa6f5; --plan-on: #16140f; --plan-wash: #1d2638;
+  --hobby-tint: #4ccb8a; --hobby-ink: #4ccb8a; --hobby-fill: #4ccb8a; --hobby-on: #16140f; --hobby-wash: #19302a;
+
+  --shadow-lift: 0 0 0 1px rgb(242 238 231 / 0.04) inset, 0 12px 28px -16px rgb(0 0 0 / 0.7);
+  --shadow-float: 0 0 0 1px rgb(242 238 231 / 0.06) inset, 0 24px 60px -20px rgb(0 0 0 / 0.8);
+}
+
+/* Tinta activa: marca por omisión; cada intención la reemplaza */
+:root,
+[data-intent] {
+  --tint: var(--brand-tint);
+  --tint-ink: var(--brand-ink);
+  --tint-fill: var(--brand-fill);
+  --on-tint: var(--brand-on);
+  --wash: var(--brand-wash);
+}
+[data-intent="romance"] { --tint: var(--romance-tint); --tint-ink: var(--romance-ink); --tint-fill: var(--romance-fill); --on-tint: var(--romance-on); --wash: var(--romance-wash); }
+[data-intent="friend"] { --tint: var(--friend-tint); --tint-ink: var(--friend-ink); --tint-fill: var(--friend-fill); --on-tint: var(--friend-on); --wash: var(--friend-wash); }
+[data-intent="plan"] { --tint: var(--plan-tint); --tint-ink: var(--plan-ink); --tint-fill: var(--plan-fill); --on-tint: var(--plan-on); --wash: var(--plan-wash); }
+[data-intent="hobby"] { --tint: var(--hobby-tint); --tint-ink: var(--hobby-ink); --tint-fill: var(--hobby-fill); --on-tint: var(--hobby-on); --wash: var(--hobby-wash); }
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01";
+    transition: background-color var(--dur-2) ease, color var(--dur-2) ease;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  textarea {
+    field-sizing: content;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tint-ink);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--tint) 28%, transparent);
+  }
+  /* Superficies del navegador con la paleta: cursor de texto, casillas y barras de desplazamiento */
+  html {
+    accent-color: var(--tint);
+    caret-color: var(--tint-ink);
+    scrollbar-color: color-mix(in oklab, var(--color-ink) 28%, transparent) transparent;
+  }
+}
+
+/* Display: solo títulos grandes y el logotipo, siempre en mayúsculas */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400 !important;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  font-synthesis: none;
+}
+.font-display.italic {
+  font-style: normal;
+}
+
+/* ── Componentes base ─────────────────────────────────────────────────── */
+@layer components {
+  /* ── Botones (forma F1) ──────────────────────────────────────────────
+     Primario: píldora alta de 48 px que se hunde al presionar; su ícono final
+     avanza al pasar el cursor. Secundario: texto con subrayado que crece. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    touch-action: manipulation;
+    user-select: none;
+    transition:
+      transform var(--dur-1) var(--ease-out),
+      background-color var(--dur-1) ease,
+      background-size var(--dur-2) var(--ease-out),
+      color var(--dur-1) ease,
+      box-shadow var(--dur-1) ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    background: var(--tint-fill);
+    color: var(--on-tint);
+    box-shadow: 0 2px 0 color-mix(in oklab, var(--tint-fill) 60%, var(--color-ink)), 0 10px 24px -14px var(--tint);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 color-mix(in oklab, var(--tint-fill) 60%, var(--color-ink)), inset 0 2px 6px color-mix(in oklab, var(--color-ink) 25%, transparent);
+  }
+  .btn-primary > app-icon:last-child:not(:first-child) {
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  /* Secundario: texto con subrayado animado (sin caja) */
+  .btn-ghost {
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border-radius: 6px;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0.25rem calc(100% - 0.55rem) / calc(100% - 0.5rem) 1.5px;
+    color: var(--color-ink);
+  }
+  .btn-ghost:active:not(:disabled) { transform: none; }
+  /* Terciario: relleno de papel, para acciones de herramienta */
+  .btn-soft {
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+  .btn-danger {
+    background: var(--color-danger);
+    color: var(--color-paper);
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  .btn-sm.btn-ghost { padding: 0 0.25rem; background-position: 0.25rem calc(100% - 0.4rem); }
+  .btn-icon {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--tint-fill) 90%, var(--color-ink)); }
+    .btn-primary:hover:not(:disabled) > app-icon:last-child:not(:first-child) { transform: translateX(3px); }
+    .btn-ghost:hover:not(:disabled) { color: var(--tint-ink); background-size: calc(100% - 0.5rem) 2.5px; }
+    .btn-soft:hover:not(:disabled) { background: var(--color-paper-3); }
+    .btn-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--color-danger) 88%, var(--color-ink)); }
+    .btn:not(.btn-primary, .btn-ghost, .btn-soft, .btn-danger, [class*="bg-"]):hover:not(:disabled) {
+      background-color: color-mix(in oklab, currentColor 8%, transparent);
+    }
+  }
+
+  /* ── Campos: línea inferior que crece al enfocar ──────────────────── */
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.125rem 0.5rem;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--tint-ink), var(--tint-ink)) no-repeat 0 100% / 0 2px,
+      linear-gradient(var(--color-line-strong), var(--color-line-strong)) no-repeat 0 100% / 100% 1px;
+    color: var(--color-ink);
+    transition: background-size var(--dur-3) var(--ease-out);
+  }
+  textarea.field {
+    padding: 0.75rem;
+    border-radius: var(--radius-field) var(--radius-field) 0 0;
+    background-color: var(--color-paper-2);
+  }
+  select.field { cursor: pointer; }
+  .field::placeholder {
+    color: var(--color-ink-3);
+  }
+  .field:focus {
+    outline: none;
+    background-size: 100% 2px, 100% 1px;
+  }
+  .field[aria-invalid="true"] {
+    background-image: linear-gradient(var(--color-danger), var(--color-danger)), linear-gradient(var(--color-danger), var(--color-danger));
+    background-size: 100% 2px, 100% 1px;
+  }
+  .label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    margin-bottom: 0.125rem;
+    color: var(--color-ink-2);
+  }
+  /* Etiqueta flotante: <div class="float"><input class="field" placeholder=" "><label>…</label></div> */
+  .float {
+    position: relative;
+    display: block;
+  }
+  .float > .field {
+    padding-top: 1.375rem;
+    min-height: 3.5rem;
+  }
+  .float > label {
+    position: absolute;
+    left: 0.125rem;
+    top: 1.125rem;
+    color: var(--color-ink-2);
+    font-size: 1rem;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: transform var(--dur-2) var(--ease-out), color var(--dur-2) ease;
+  }
+  .float > .field:focus + label,
+  .float > .field:not(:placeholder-shown) + label,
+  .float > select.field + label {
+    transform: translateY(-0.875rem) scale(0.8);
+    font-weight: 650;
+  }
+  .float > .field:focus + label { color: var(--tint-ink); }
+
+  /* ── Tarjetas: sin borde, elevación suave y filo superior de la intención ─ */
+  .card {
+    background: var(--color-paper);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 3px 0 var(--tint), var(--shadow-lift);
+  }
+  .card-flat {
+    background: var(--color-paper-2);
+    border-radius: var(--radius-card);
+  }
+
+  /* ── Chips: sin caja; un punto y texto en mono ─────────────────────── */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    color: var(--color-ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+  }
+  .chip::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-ink-3);
+    flex: none;
+  }
+  .chip:has(> .chip-dot)::before { content: none; }
+  .chip.is-common,
+  .chip.is-on {
+    padding: 0 0.625rem;
+    background: var(--wash);
+    color: var(--color-ink);
+  }
+  .chip.is-common::before,
+  .chip.is-on::before { background: var(--tint); }
+  .chip-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--tint);
+    flex: none;
+  }
+
+  /* ── Lienzo de página: sin cajas, retícula editorial de 12 columnas ─── */
+  .canvas {
+    display: block;
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 1.5rem 1rem 10.5rem; /* el dock y sus herramientas flotan encima */
+  }
+  @media (min-width: 768px) {
+    .canvas { padding: 6.5rem 2.5rem 4rem; }
+  }
+  .grid-editorial {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.88;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    margin-left: -0.04em;
+  }
+
+  /* Sello de seguridad: escudo neutro con borde dentado */
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0 0.625rem 0 0.375rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink-3);
+    box-shadow: inset 0 0 0 1.5px var(--color-line-strong);
+    transition: box-shadow var(--dur-1) ease;
+  }
+  .search-box:focus-within { box-shadow: inset 0 0 0 2px var(--tint-ink); }
+  .search-box input { flex: 1; min-width: 0; background: transparent; color: var(--color-ink); outline: none; }
+  .search-box input::placeholder { color: var(--color-ink-3); }
+  .search-box input::-webkit-search-cancel-button { display: none; }
+
+  .link-soft {
+    color: var(--color-ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    transition: color var(--dur-1) ease, text-decoration-color var(--dur-1) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link-soft:hover { color: var(--tint-ink); text-decoration-color: currentColor; }
+  }
+
+  .mono-tag {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink-2);
+  }
+
+  /* Botón redondo de ícono */
+  .glass-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-line), var(--shadow-lift);
+    transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-1) ease;
+  }
+  .glass-icon:active { transform: scale(0.93); }
+  @media (hover: hover) and (pointer: fine) {
+    .glass-icon:hover { background: var(--color-paper-2); }
+  }
+
+
+  /* Barra segmentada de intenciones (pill-group): una píldora se desliza a la opción */
+  .pill-group {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pill-group::-webkit-scrollbar { display: none; }
+  .shape-bar {
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-paper-2);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    width: max-content;
+    max-width: 100%;
+  }
+  .intent-tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 650;
+    white-space: nowrap;
+    color: var(--color-ink-2);
+    transition: color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
+  }
+  .intent-tab:active { transform: scale(0.96); }
+  .intent-tab.is-on { color: var(--tab-on, var(--on-tint)); }
+  .intent-tab[data-tone="romance"] { --tab-on: var(--romance-on); }
+  .intent-tab[data-tone="friend"] { --tab-on: var(--friend-on); }
+  .intent-tab[data-tone="plan"] { --tab-on: var(--plan-on); }
+  .intent-tab[data-tone="hobby"] { --tab-on: var(--hobby-on); }
+  .intent-tab[data-tone]:not(.is-on) app-icon { color: var(--tab-dot); }
+  .intent-tab[data-tone="romance"]:not(.is-on) { --tab-dot: var(--romance-tint); }
+  .intent-tab[data-tone="friend"]:not(.is-on) { --tab-dot: var(--friend-tint); }
+  .intent-tab[data-tone="plan"]:not(.is-on) { --tab-dot: var(--plan-tint); }
+  .intent-tab[data-tone="hobby"]:not(.is-on) { --tab-dot: var(--hobby-tint); }
+  @media (hover: hover) and (pointer: fine) {
+    .intent-tab:not(.is-on):hover { color: var(--color-ink); }
+  }
+  .group-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: var(--pill, var(--tint-fill));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .group-pill.is-ready {
+    opacity: 1;
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      width var(--dur-3) var(--ease-out),
+      background-color var(--dur-2) ease;
+  }
+  .group-pill[data-tone="romance"] { --pill: var(--romance-fill); }
+  .group-pill[data-tone="friend"] { --pill: var(--friend-fill); }
+  .group-pill[data-tone="plan"] { --pill: var(--plan-fill); }
+  .group-pill[data-tone="hobby"] { --pill: var(--hobby-fill); }
+
+  /* Mosaico de tamaño de grupo */
+  .size-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-field);
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+    text-align: left;
+    transition: box-shadow var(--dur-1) ease, background-color var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
+  }
+  .size-tile:active { transform: scale(0.97); }
+  .size-tile[aria-pressed="true"] { background: var(--wash); box-shadow: inset 0 0 0 2px var(--tint-ink); }
+  .size-dots { display: flex; flex-wrap: wrap; gap: 4px; min-height: 1.5rem; max-width: 6.5rem; margin-bottom: 0.25rem; }
+  .size-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-line-strong); }
+  .size-tile[aria-pressed="true"] .size-dots span { background: var(--tint); }
+
+  /* Nota destacada (antes "sticky note") */
+  .sticky-note {
+    display: block;
+    padding: 1rem 1.125rem;
+    border-radius: var(--radius-card);
+    background: var(--wash);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 30%, transparent);
+  }
+  .note-meter {
+    display: block;
+    height: 4px;
+    margin-top: 0.625rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+  }
+  .note-meter > span { background: var(--tint); }
+
+  .sheet { box-shadow: var(--shadow-float); }
+  .toast-note {
+    border-radius: 999px;
+    box-shadow: var(--shadow-float);
+  }
+
+  .meter-on-night span { color: var(--color-ink-2); }
+}
+
+/* ── Movimiento ───────────────────────────────────────────────────────── */
+.fade-in {
+  opacity: 1;
+  transition: opacity var(--dur-2) ease;
+  @starting-style { opacity: 0; }
+}
+.rise-in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(10px); }
+}
+.enter { animation: enter-rise var(--dur-3) var(--ease-out) var(--d, 0ms) backwards; }
+.pop { animation: pop-in var(--dur-2) var(--ease-spring) backwards; }
+.swap-in { animation: swap-in var(--dur-2) var(--ease-out) backwards; }
+.error-in { animation: swap-in var(--dur-2) var(--ease-out) backwards; }
+.step-forward { animation: step-forward var(--dur-3) var(--ease-out) backwards; }
+.step-back { animation: step-back var(--dur-3) var(--ease-out) backwards; }
+.toast-out { animation: toast-out 170ms ease forwards; }
+.bar-out { animation: toast-out 160ms ease forwards; }
+.bar-grow { transition: transform var(--dur-4) var(--ease-out); }
+.stagger > * { animation: enter-rise var(--dur-3) var(--ease-out) backwards; }
+.stagger > :nth-child(2) { animation-delay: 40ms; }
+.stagger > :nth-child(3) { animation-delay: 80ms; }
+.stagger > :nth-child(4) { animation-delay: 120ms; }
+.stagger > :nth-child(5) { animation-delay: 160ms; }
+.stagger > :nth-child(n + 6) { animation-delay: 200ms; }
+.lift { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease; }
+.photo-zoom { transition: transform var(--dur-4) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--color-line), var(--shadow-lift); }
+}
+.reveal-armed { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out); }
+.reveal-armed.is-in { opacity: 1; transform: none; }
+.match-left,
+.match-right { transition: transform 520ms var(--ease-spring); }
+.match-left { @starting-style { transform: translateX(-56px); } }
+.match-right { @starting-style { transform: translateX(56px); } }
+
+@keyframes enter-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.85); } }
+@keyframes swap-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes step-forward { from { opacity: 0; transform: translateX(24px); } }
+@keyframes step-back { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes panel-out { to { opacity: 0; transform: scale(0.97); } }
+
+/* Hojas: inferior en celular (se arrastra para cerrar) y lateral en escritorio */
+.modal-panel {
+  transform: translateY(0);
+  transition: transform var(--dur-3) var(--ease-out);
+  @starting-style { transform: translateY(100%); }
+}
+@media (min-width: 640px) {
+  .modal-panel {
+    transform: translateX(0);
+    @starting-style { transform: translateX(100%); }
+  }
+}
+.modal-leaving { pointer-events: none; }
+.modal-leaving :is(.fade-in, .modal-panel) { transition: none !important; }
+.modal-leaving .fade-in { animation: fade-out 180ms ease forwards; }
+.modal-leaving .modal-panel { animation: sheet-out 240ms var(--ease-in-out) forwards; }
+@media (min-width: 640px) {
+  .modal-leaving .modal-panel { animation: side-out 240ms var(--ease-in-out) forwards; }
+}
+@keyframes side-out { to { transform: translateX(100%); } }
+
+/* ── Transiciones de página (dis-101): deslizar y desvanecer, < 400 ms ── */
+::view-transition { pointer-events: none; }
+html.vt-route .vt-page { view-transition-name: page; }
+html.vt-route .vt-head { view-transition-name: head; }
+html.vt-route .vt-dock { view-transition-name: dock; }
+::view-transition-group(page) { animation: none; }
+::view-transition-old(page) { animation: page-out 140ms ease both; }
+::view-transition-new(page) { animation: page-in 320ms var(--ease-out) both; }
+html[data-vt-kind="push"]::view-transition-new(page) { animation-name: page-push; }
+html[data-vt-kind="pop"]::view-transition-new(page) { animation-name: page-pop; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes page-push { from { opacity: 0; transform: translateX(28px); } }
+@keyframes page-pop { from { opacity: 0; transform: translateX(-28px); } }
+
+html.vt-list [data-vt] { view-transition-name: var(--vt); }
+html.vt-list::view-transition-group(*) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
+
+/* Cambio de tema: la vista nueva aparece bajo una mancha de tinta (servicios/tinta.ts).
+   Durante el cambio nada anima su color por su cuenta: todo cambia con la tinta. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.ink::view-transition-new(root) {
+  -webkit-mask-image: var(--ink-mancha);
+  mask-image: var(--ink-mancha);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 0 0;
+  mask-size: 0 0;
+}
+.ink-orilla {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: var(--color-ink-rim);
+  view-transition-name: ink-orilla;
+}
+html.theme-switching::view-transition-group(ink-orilla) { z-index: 3; animation: none; }
+html.theme-switching::view-transition-old(ink-orilla),
+html.theme-switching::view-transition-new(ink-orilla) { animation: none; }
+html.ink::view-transition-new(ink-orilla) {
+  -webkit-mask-image: var(--ink-orilla);
+  mask-image: var(--ink-orilla);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 0 0;
+  mask-size: 0 0;
+}
+/* Movimiento reducido: fundido de 150 ms */
+html.theme-reduce::view-transition-old(root) { animation: tema-sale 150ms ease both; }
+html.theme-reduce::view-transition-new(root) { animation: tema-entra 150ms ease both; }
+@keyframes tema-sale { to { opacity: 0; } }
+@keyframes tema-entra { from { opacity: 0; } }
+/* Sin View Transitions: fundido corto de los colores */
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease, fill 220ms ease, stroke 220ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-armed { opacity: 1; transform: none; }
+  ::view-transition-old(page),
+  ::view-transition-new(page) { animation: fade-out 120ms ease both reverse; }
+}
+
+/* ── Estilos de nombre (decoración de pago) ──────────────────────────── */
+[data-name-fx="neon"],
+[data-name-fx="hologram"],
+[data-name-fx="terminal"],
+[data-name-fx="rune"],
+[data-name-fx="fire"],
+[data-name-fx="ice"] {
+  text-shadow: 0 0 0.3em color-mix(in oklab, currentColor 55%, transparent);
+}
+[data-name-fx="chrome"],
+[data-name-fx="marquee"],
+[data-name-fx="drama"],
+[data-name-fx="glitch"],
+[data-name-fx="pixel"] {
+  background: linear-gradient(180deg, currentColor 45%, color-mix(in oklab, currentColor 45%, var(--color-ink)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+[data-name-fx="noir"],
+[data-name-fx="film"],
+[data-name-fx="comic"],
+[data-name-fx="spooky"] {
+  text-shadow: 0.06em 0.06em 0 color-mix(in oklab, currentColor 25%, transparent);
+}
+
+/* Interruptor (Afinar, Ajustes) */
+@layer components {
+.switch { position: relative; display: inline-block; width: 3.1rem; height: 1.85rem; cursor: pointer; }
+
+.switch input { position: absolute; inset: 0; opacity: 0; }
+
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--color-line-strong); transition: background-color 240ms ease; }
+
+.switch span::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-lift);
+  transition: transform 300ms var(--ease-out);
+}
+
+.switch input:checked + span { background: var(--color-plan); }
+
+.switch input:checked + span::after { transform: translateX(1.25rem); }
+.switch input:focus-visible + span { outline: 2px solid var(--tint); outline-offset: 2px; }
+}

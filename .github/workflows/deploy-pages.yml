@@ -1,0 +1,65 @@
+name: Deploy Memoires frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Memoires-frontend/memories/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Memoires-frontend/memories/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Memoires-frontend/memories
+        run: npm ci
+
+      - name: Build Angular app
+        working-directory: Memoires-frontend/memories
+        run: npm run build -- --configuration production
+
+      - name: Add SPA fallback
+        run: |
+          cp Memoires-frontend/memories/dist/memories/browser/index.html Memoires-frontend/memories/dist/memories/browser/404.html
+          touch Memoires-frontend/memories/dist/memories/browser/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: Memoires-frontend/memories/dist/memories/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

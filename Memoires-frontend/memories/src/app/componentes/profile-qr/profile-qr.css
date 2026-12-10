@@ -1,0 +1,28 @@
+.qr {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--color-qr-paper);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.qr:focus-visible {
+  outline: 2px solid var(--tint-ink);
+  outline-offset: 3px;
+}
+.qr-enlace {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--color-ink-2);
+  overflow-wrap: break-word;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 2px;
+}
+.qr-enlace:hover {
+  color: var(--tint-ink);
+}

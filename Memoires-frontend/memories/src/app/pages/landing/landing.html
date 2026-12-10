@@ -1,0 +1,100 @@
+<!-- Héroe a pantalla completa: la constelación viva -->
+<section class="hero" aria-labelledby="hero-titulo">
+  <app-hero-constellation [counts]="counts()" [active]="hovered()" (chosen)="start($event)" />
+
+  <header class="hero-top">
+    <a routerLink="/" (click)="toTop()"><app-logo size="sm" /></a>
+    <nav class="flex items-center gap-1" aria-label="Cuenta">
+      <button appThemeIcon aria-label="Cambiar tema" class="text-ink-2"></button>
+      <a routerLink="/entrar" class="btn btn-ghost btn-sm">Iniciar sesión</a>
+    </nav>
+  </header>
+
+  <div class="hero-copy">
+    <p class="hero-kicker">Arrastra un hilo de <span class="font-bold text-ink">tú</span> a lo que buscas</p>
+    <h1 id="hero-titulo" class="hero-title">Di qué buscas.<br />Conoce a quien busca lo mismo.</h1>
+    <!-- Equivalente accesible del hilo: elegir la intención con un botón -->
+    <div class="hero-pick" role="group" aria-label="Empezar con una intención">
+      @for (i of order; track i) {
+        <button
+          type="button"
+          class="hero-intent"
+          [attr.data-intent]="i"
+          (mouseenter)="hovered.set(i)"
+          (mouseleave)="hovered.set(null)"
+          (focus)="hovered.set(i)"
+          (blur)="hovered.set(null)"
+          (click)="start(i)"
+        >
+          <span class="chip-dot" aria-hidden="true"></span>
+          {{ intents[i].label }}
+          <span class="font-mono text-xs text-ink-2">{{ counts()[i] }}</span>
+        </button>
+      }
+    </div>
+  </div>
+  <a href="#como-funciona" (click)="irA($event, 'como-funciona')" class="hero-scroll" aria-label="Ver cómo funciona"><app-icon name="arrow-right" [size]="18" /></a>
+</section>
+
+<!-- Cómo funciona: tres capítulos con la misma escena fija que se transforma -->
+<section id="como-funciona" class="story" aria-labelledby="como-titulo">
+  <h2 id="como-titulo" class="sr-only">Cómo funciona</h2>
+  <div class="story-stage" aria-hidden="true">
+    <svg viewBox="0 0 400 400" class="scene" [attr.data-ch]="chapter()">
+      <circle cx="200" cy="200" r="150" class="scene-orbit" />
+      @for (i of order; track i; let k = $index) {
+        <g class="scene-intent" [attr.data-intent]="i">
+          <circle [attr.cx]="200 + 130 * Math.cos(k * 1.5708 - 0.785)" [attr.cy]="200 + 130 * Math.sin(k * 1.5708 - 0.785)" r="16" class="scene-dot" />
+        </g>
+      }
+      @for (p of [0, 1, 2, 3, 4]; track p) {
+        <g class="scene-person" [style.--p]="p">
+          <line x1="200" y1="200" [attr.x2]="200 + (70 + p * 16) * Math.cos(p * 1.25 + 0.4)" [attr.y2]="200 + (70 + p * 16) * Math.sin(p * 1.25 + 0.4)" class="scene-thread" />
+          <circle [attr.cx]="200 + (70 + p * 16) * Math.cos(p * 1.25 + 0.4)" [attr.cy]="200 + (70 + p * 16) * Math.sin(p * 1.25 + 0.4)" r="9" class="scene-node" />
+        </g>
+      }
+      <g class="scene-chat">
+        <path d="M200 200 C 240 160, 270 170, 286 132" class="scene-knot" pathLength="1" />
+        <rect x="236" y="70" width="128" height="36" rx="18" class="scene-bubble" />
+        <rect x="60" y="300" width="112" height="34" rx="17" class="scene-bubble scene-bubble-me" />
+      </g>
+      <circle cx="200" cy="200" r="22" class="scene-me" />
+      <text x="200" y="206" class="scene-me-label">tú</text>
+    </svg>
+  </div>
+  <ol class="story-steps">
+    @for (c of chapters; track c.title; let i = $index) {
+      <li #chapterEl class="story-step" [attr.data-ch]="i" [class.is-on]="chapter() === i">
+        <span class="font-mono text-sm text-tint-ink">Capítulo {{ i + 1 }} de 3</span>
+        <h3 class="font-display mt-3 text-[clamp(2.5rem,5vw,4.25rem)]">{{ c.title }}</h3>
+        <p class="mt-4 max-w-[34ch] text-lg text-ink-2">{{ c.text }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<!-- Seguridad: el sello -->
+<section id="seguridad" class="safety" aria-labelledby="seguridad-titulo">
+  <div class="safety-seal">
+    <app-seal kind="safe" size="lg" />
+  </div>
+  <div>
+    <h2 id="seguridad-titulo" class="font-display text-[clamp(2.75rem,6vw,5rem)]">Seguridad, en todos los planes</h2>
+    <ul class="safety-list">
+      <li><app-seal kind="verified" size="md" /><span><strong>Perfiles verificados a la vista.</strong> El sello aparece antes de que decidas.</span></li>
+      <li><app-seal kind="report" size="md" /><span><strong>Reportar y bloquear a un toque.</strong> La persona bloqueada deja de verte.</span></li>
+      <li><app-seal kind="safe" size="md" /><span><strong>Chat solo con interés mutuo.</strong> Nadie te escribe si tú no quisiste.</span></li>
+      <li><app-seal kind="private" size="md" /><span><strong>Tu ciudad, nunca tu ubicación.</strong> No guardamos coordenadas.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="precios" class="prices" aria-labelledby="precios-titulo">
+  <h2 id="precios-titulo" class="font-display text-[clamp(2.75rem,6vw,5rem)]">Gratis para empezar</h2>
+  <p class="mt-3 max-w-[52ch] text-ink-2">Conocer gente, conversar sin límite y toda la seguridad, sin pagar. Las suscripciones suman herramientas y visibilidad medida; no venden conexiones.</p>
+  <div class="mt-10">
+    <app-tier-cards [ctaLabel]="cta" (choose)="router.navigateByUrl('/registro')" />
+  </div>
+</section>
+
+<app-footer [qr]="qrUrl" />

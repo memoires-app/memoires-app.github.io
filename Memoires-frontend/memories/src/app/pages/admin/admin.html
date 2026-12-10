@@ -1,0 +1,95 @@
+<div class="min-h-dvh">
+  <header class="adm-top">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a [routerLink]="store.homeUrl()"><app-logo /></a>
+        <app-seal kind="safe" label="Moderación" />
+      </div>
+      <div class="flex items-center gap-1">
+        <button appThemeIcon aria-label="Cambiar tema" class="text-ink-2"></button>
+        <a [routerLink]="store.homeUrl()" class="btn btn-ghost btn-sm whitespace-nowrap">Volver<span class="hidden sm:inline">&nbsp;a la app</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="font-display text-[clamp(2.75rem,6vw,4rem)]">Cola de reportes</h1>
+        <p class="mt-1 text-ink-2">{{ pendingText() }} Primero lo más riesgoso.</p>
+      </div>
+      <dl class="adm-counts">
+        @for (k of counts(); track k.label) {
+          <div><dt>{{ k.label }}</dt><dd class="font-display tabular-nums" [class]="k.tone">{{ k.value }}</dd></div>
+        }
+      </dl>
+    </div>
+
+    <div class="adm-grid mt-8">
+      <!-- Lo siguiente por revisar -->
+      <section aria-labelledby="sig-t">
+        <h2 id="sig-t" class="adm-h">Siguiente</h2>
+        @if (siguiente(); as r) {
+          @let p = person(r.reportedId);
+          <article class="adm-next card" data-vt [style.--vt]="'report-' + r.id" [attr.data-prioridad]="prioridad(r)">
+            <div class="flex items-start gap-4">
+              <app-avatar [name]="p?.name ?? '?'" [hue]="p?.hue ?? 0" [size]="64" [verified]="!!p?.verified" />
+              <div class="min-w-0 flex-1">
+                <p class="prio">Prioridad {{ prioridad(r) }}</p>
+                <p class="mt-1 text-2xl font-extrabold">{{ p?.name ?? 'Usuario' }}</p>
+                <p class="text-sm text-ink-2">{{ cuantos(r.reportedId) }} {{ cuantos(r.reportedId) === 1 ? 'reporte' : 'reportes' }} · {{ p?.verified ? 'verificado' : 'sin verificar' }}</p>
+              </div>
+            </div>
+            <blockquote class="adm-motivo">
+              <span>{{ r.reason }}</span>
+              {{ r.detail || 'Sin detalles.' }}
+            </blockquote>
+            <p class="text-xs text-ink-2">Reportado por {{ r.reporter }}, {{ timeAgo(r.at) }}</p>
+            <div class="adm-acts">
+              <button class="btn btn-ghost" (click)="discard(r.id)">Descartar <kbd aria-hidden="true">D</kbd></button>
+              <button class="btn btn-soft" (click)="warn(r.id)">Advertir <kbd aria-hidden="true">A</kbd></button>
+              <button class="btn btn-danger" (click)="suspend(r.id, p?.name)">Suspender <kbd aria-hidden="true">S</kbd></button>
+            </div>
+          </article>
+        } @else {
+          <div class="adm-vacia">
+            <app-seal kind="safe" size="lg" />
+            <p class="mt-3 text-xl font-extrabold">Cola vacía</p>
+            <p class="text-ink-2">No hay reportes por revisar. Gracias por cuidar la comunidad.</p>
+          </div>
+        }
+      </section>
+
+      <!-- Lo que sigue en la cola, con acciones rápidas -->
+      <section aria-labelledby="cola-t">
+        <h2 id="cola-t" class="adm-h">En cola · {{ cola().length }}</h2>
+        <ul class="adm-cola">
+          @for (r of cola(); track r.id) {
+            @let p = person(r.reportedId);
+            <li data-vt [style.--vt]="'report-' + r.id" [attr.data-prioridad]="prioridad(r)">
+              <span class="dot" aria-hidden="true"></span>
+              <div class="min-w-0 flex-1">
+                <p class="font-bold">{{ p?.name ?? 'Usuario' }} <span class="text-xs font-medium text-ink-2">· {{ prioridad(r) }}</span></p>
+                <p class="truncate text-sm text-ink-2">{{ r.reason }} · {{ timeAgo(r.at) }}</p>
+              </div>
+              <button class="btn btn-icon btn-sm" [attr.aria-label]="'Descartar reporte de ' + (p?.name ?? 'usuario')" (click)="discard(r.id)"><app-icon name="x" [size]="16" /></button>
+              <button class="btn btn-icon btn-sm" [attr.aria-label]="'Advertir a ' + (p?.name ?? 'usuario')" (click)="warn(r.id)"><app-icon name="flag" [size]="16" /></button>
+              <button class="btn btn-icon btn-sm text-danger" [attr.aria-label]="'Suspender a ' + (p?.name ?? 'usuario')" (click)="suspend(r.id, p?.name)"><app-icon name="ban" [size]="16" /></button>
+            </li>
+          } @empty {
+            <li class="text-sm text-ink-2">Nada más en espera.</li>
+          }
+        </ul>
+
+        <details class="adm-hechos">
+          <summary>Resueltos · {{ resueltos().length }}</summary>
+          <ul>
+            @for (r of resueltos(); track r.id) {
+              <li><span class="font-semibold text-ink">{{ person(r.reportedId)?.name ?? 'Usuario' }}</span> · {{ r.reason }} <span class="estado" [class]="statusStyle[r.status]">{{ r.status }}</span></li>
+            }
+          </ul>
+        </details>
+      </section>
+    </div>
+  </main>
+</div>

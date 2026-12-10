@@ -1,0 +1,33 @@
+<div class="dock-arriba">
+  @if (!store.verified()) {
+    <button type="button" class="dock-verif" (click)="mando.verificarAbierto.set(true)">
+      <span class="dock-verif-dot" aria-hidden="true"></span> <span class="sr-only">Sin verificar: </span>Verifícate
+    </button>
+  }
+  <div class="dock-tools">
+    <button type="button" class="dock-tool" aria-label="Buscar, ajustes y más" (click)="mando.abrirPaleta()">
+      <app-icon name="search" [size]="18" />
+    </button>
+    <button type="button" class="dock-tool" [attr.aria-label]="theme.mode() === 'dark' ? 'Activar modo claro' : 'Activar modo nocturno'" (click)="theme.alternar($event)">
+      <app-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+    </button>
+  </div>
+</div>
+<nav class="dock vt-dock" aria-label="Principal">
+  @for (n of items().slice(0, 2); track n.to; let i = $index) {
+    <a [routerLink]="n.to" class="dock-link" [class.is-on]="active() === i" [attr.aria-current]="active() === i ? 'page' : null">
+      <app-icon [name]="n.icon" [size]="21" />
+      <span>{{ n.label }}</span>
+    </a>
+  }
+  <button type="button" class="dock-main" (click)="conectar()" [attr.aria-label]="mando.accion()?.label ?? 'Conectar: ir a Descubre'">
+    <span class="dock-main-in"><app-icon [name]="mando.accion() ? 'plus' : 'orbit'" [size]="24" /></span>
+    <span class="dock-main-label">{{ mando.accion()?.label ?? 'Conectar' }}</span>
+  </button>
+  @for (n of items().slice(2); track n.to; let i = $index) {
+    <a [routerLink]="n.to" class="dock-link" [class.is-on]="active() === i + 2" [attr.aria-current]="active() === i + 2 ? 'page' : null">
+      <app-icon [name]="n.icon" [size]="21" />
+      <span>{{ n.label }}</span>
+    </a>
+  }
+</nav>
